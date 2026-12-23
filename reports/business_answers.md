@@ -52,3 +52,22 @@ by removing the `-R` suffix from refund order IDs.
 **Validation:** Calculated using DuckDB SQL.
 
 **Status:** Completed.
+
+
+## Q3. What share of delivered orders happen at night?
+
+**Answer: 16.89%**
+
+| Metric | Result |
+|---|---:|
+| Total delivered orders since launch | 173,726 |
+| Night delivered orders (00:00–04:00 IST) | 29,343 |
+| Night order share | 16.89% |
+
+**Method:** Considered delivered orders from 28 September 2026 onwards.
+Night orders are those placed between 00:00 and 03:59 IST.
+
+**Interpretation:** Around 16.89% of delivered orders since launch
+were placed during the night window.
+
+**SQL:** See Q3 in `sql/business_analysis.sql`.
