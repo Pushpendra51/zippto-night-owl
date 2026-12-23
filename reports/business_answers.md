@@ -21,3 +21,34 @@ After removing duplicate records and test orders, the cleaned dataset contains 3
 **Validation:** Executed and verified using DuckDB.
 
 **Status:** Completed.
+
+
+
+---
+
+## Q2. Net GMV by City Since Launch
+
+**Business Question:** Which city generated the highest net GMV since launch?
+
+**Launch Date:** 28 September 2026
+
+**Methodology:**
+Net GMV = Delivered Order GMV + Negative Refund GMV.
+
+Refund records were matched to original delivered orders
+by removing the `-R` suffix from refund order IDs.
+
+| Rank | City | Delivered Orders | Gross GMV (₹) | Refund GMV (₹) | Net GMV (₹) |
+|---|---|---:|---:|---:|---:|
+| 1 | Bengaluru | 58,749 | 32,768,928.70 | -645,156.96 | 32,123,771.74 |
+| 2 | Mumbai | 53,326 | 29,750,190.00 | -586,162.51 | 29,164,027.49 |
+| 3 | Gurugram | 31,009 | 17,351,666.92 | -334,294.26 | 17,017,372.66 |
+| 4 | Hyderabad | 30,642 | 17,133,019.82 | -317,167.30 | 16,815,852.52 |
+
+**Final Answer:** Bengaluru generated the highest net GMV of ₹32,123,771.74.
+
+**Business Insight:** Bengaluru leads the four cities in net GMV, followed by Mumbai. Revenue generation alone does not establish profitability; contribution margin must also be evaluated.
+
+**Validation:** Calculated using DuckDB SQL.
+
+**Status:** Completed.
