@@ -94,3 +94,25 @@ on average during the night. AOV alone does not establish
 whether night operations are profitable.
 
 **SQL:** See Q4 in `sql/business_analysis.sql`.
+
+
+## Q5. What percentage of night vs day orders are delivered on time?
+
+| Metric | Night | Day |
+|---|---:|---:|
+| Total delivered orders | 29,343 | 144,383 |
+| On-time orders | 23,566 | 96,136 |
+| On-time percentage | 80.31% | 66.58% |
+
+**Finding:** Night on-time delivery is 13.73 percentage points
+higher than day on-time delivery.
+
+**Method:** An order is on time when delivered_minutes is less
+than or equal to promised_minutes. Only delivered orders since
+28 September 2026 are included.
+
+**Interpretation:** Night orders currently show better delivery
+punctuality than day orders. This comparison does not establish
+the reason for the difference.
+
+**SQL:** See Q5 in `sql/business_analysis.sql`.
