@@ -71,3 +71,26 @@ Night orders are those placed between 00:00 and 03:59 IST.
 were placed during the night window.
 
 **SQL:** See Q3 in `sql/business_analysis.sql`.
+
+
+## Q4. What is the AOV for night orders versus day orders?
+
+| Metric | Night | Day |
+|---|---:|---:|
+| Delivered orders | 29,343 | 144,383 |
+| Total GMV | ₹1,39,40,154.26 | ₹8,30,63,651.18 |
+| Average order value | ₹475.08 | ₹575.30 |
+
+**Finding:** Night AOV is ₹100.22 lower than day AOV,
+approximately 17.42% lower.
+
+**Method:** AOV is calculated as total GMV divided by
+delivered orders. Night is defined as 00:00–03:59 IST;
+day is 04:00–23:59 IST. Only delivered orders since
+28 September 2026 are included.
+
+**Interpretation:** Customers place lower-value orders
+on average during the night. AOV alone does not establish
+whether night operations are profitable.
+
+**SQL:** See Q4 in `sql/business_analysis.sql`.

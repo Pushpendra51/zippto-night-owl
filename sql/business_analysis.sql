@@ -76,3 +76,27 @@ SELECT
         2
     ) AS night_order_share_pct
 FROM launch_orders;
+
+
+-- Q4: Compare AOV between night and day orders since launch
+
+WITH launch_orders AS (
+    SELECT
+        gmv,
+        EXTRACT(HOUR FROM created_at_ist) AS order_hour
+    FROM orders
+    WHERE status = 'DELIVERED'
+      AND created_at_ist >= TIMESTAMP '2026-09-28 00:00:00'
+)
+SELECT
+    CASE
+        WHEN order_hour < 4 THEN 'Night'
+        ELSE 'Day'
+    END AS time_period,
+    COUNT(*) AS delivered_orders,
+    ROUND(SUM(gmv), 2) AS total_gmv,
+    ROUND(AVG(gmv), 2) AS average_order_value
+FROM launch_orders
+GROUP BY time_period
+ORDER BY
+    CASE WHEN time_period = 'Night' THEN 1 ELSE 2 END;
