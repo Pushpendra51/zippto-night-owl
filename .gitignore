@@ -1,0 +1,22 @@
+
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets and settings
+.env
+.vscode/
+
+# Raw and processed datasets
+data/raw/
+data/processed/
+*.duckdb
+
+# Generated duplicate investigation files
+reports/duplicate_order_review.csv
+reports/duplicate_sample.csv
+reports/duplicate_deep_check.csv
+
+# Logs
+*.log

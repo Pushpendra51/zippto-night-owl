@@ -1,0 +1,22 @@
+{
+    "raw_rows": 340249,
+    "exact_duplicate_rows_removed": 1133,
+    "duplicate_order_id_rows_removed": 2569,
+    "test_orders_removed": 900,
+    "remaining_non_test_unique_orders": 335647,
+    "delivered_orders": 316981,
+    "timestamp_conflicting_duplicate_ids": 0,
+    "business_field_conflicts": {
+        "customer_id": 0,
+        "store_id": 0,
+        "rider_id": 0,
+        "city": 0,
+        "status": 0,
+        "gmv": 0,
+        "discount": 0,
+        "delivery_fee": 0,
+        "promised_minutes": 0,
+        "delivered_minutes": 0,
+        "is_test": 0
+    }
+}

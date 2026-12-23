@@ -1,0 +1,16 @@
+{
+    "raw_order_rows": 340249,
+    "exact_duplicate_rows": 1133,
+    "repeated_order_id_rows": 3702,
+    "unique_order_ids": 336547,
+    "utc_timestamp_rows": 102224,
+    "test_orders": 917,
+    "status_counts": {
+        "DELIVERED": 321328,
+        "REFUNDED": 10128,
+        "CANCELLED": 8793
+    },
+    "unmapped_city_rows": 0,
+    "duplicate_id_groups": 3702,
+    "conflicting_duplicate_groups": 0
+}
