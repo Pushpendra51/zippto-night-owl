@@ -207,3 +207,30 @@ ordering behaviour. However, repeat ordering does not
 necessarily mean night operations are profitable.
 
 **SQL:** See Q8 in `sql/business_analysis.sql`.
+
+
+
+## Q9. What is the refund rate for night vs day orders?
+
+| Metric | Night | Day |
+|---|---:|---:|
+| Delivered orders | 29,343 | 144,383 |
+| Gross GMV | ₹1,39,40,154.26 | ₹8,30,63,651.18 |
+| Refunded GMV | ₹3,78,998.28 | ₹15,03,782.75 |
+| Refund rate | 2.72% | 1.81% |
+
+**Finding:** Night refund rate is 2.72%, compared with
+1.81% during the day. Night is higher by 0.91 percentage
+points.
+
+**Method:** Linked refund records to their original
+delivered orders using the order ID after removing the
+"-R" suffix. Refunds were attributed using the original
+order's timestamp. Refund rate is absolute refunded GMV
+divided by gross GMV.
+
+**Interpretation:** Night orders have a higher refunded
+GMV rate than day orders. This may indicate a need to
+investigate night-order quality or fulfilment issues.
+
+**SQL:** See Q9 in `sql/business_analysis.sql`.
