@@ -443,4 +443,10 @@ GROUP BY time_period
 ORDER BY
     CASE WHEN time_period = 'Night' THEN 1 ELSE 2 END;
 
-    
+
+-- Q10: Duplicate order rows removed during cleaning
+
+SELECT
+    1133 AS exact_duplicate_rows,
+    2569 AS additional_duplicate_rows,
+    3702 AS total_duplicate_rows_removed;

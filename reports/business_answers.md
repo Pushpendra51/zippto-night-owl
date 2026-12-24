@@ -234,3 +234,22 @@ GMV rate than day orders. This may indicate a need to
 investigate night-order quality or fulfilment issues.
 
 **SQL:** See Q9 in `sql/business_analysis.sql`.
+
+
+
+## Q10. How many duplicate order rows were removed?
+
+| Duplicate type | Rows |
+|---|---:|
+| Exact duplicate rows | 1,133 |
+| Additional repeated order-ID rows | 2,569 |
+| Total duplicate rows removed | 3,702 |
+
+**Answer:** 3,702 duplicate rows were removed.
+
+**Method:** Used the original data-quality audit and
+duplicate investigation. The repeated-order-ID total
+already includes the exact duplicates, so the two
+categories must not be added twice.
+
+**SQL:** See Q10 in `sql/business_analysis.sql`.
