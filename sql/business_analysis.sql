@@ -364,3 +364,31 @@ FROM city_totals t
 LEFT JOIN city_store_nights s
     ON t.city = s.city
 ORDER BY cm_per_night_order ASC;
+
+
+-- Q8: Night customer repeat rate
+
+WITH customer_night_orders AS (
+    SELECT
+        customer_id,
+        COUNT(*) AS night_order_count
+    FROM orders
+    WHERE status = 'DELIVERED'
+      AND created_at_ist >= TIMESTAMP '2026-09-28 00:00:00'
+      AND EXTRACT(HOUR FROM created_at_ist) < 4
+    GROUP BY customer_id
+)
+SELECT
+    COUNT(*) AS customers_with_night_orders,
+    SUM(CASE
+        WHEN night_order_count >= 2 THEN 1
+        ELSE 0
+    END) AS repeat_night_customers,
+    ROUND(
+        100.0 * SUM(CASE
+            WHEN night_order_count >= 2 THEN 1
+            ELSE 0
+        END) / COUNT(*),
+        2
+    ) AS night_repeat_rate_pct
+FROM customer_night_orders;

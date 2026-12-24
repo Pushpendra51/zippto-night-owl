@@ -184,3 +184,26 @@ but all four cities have negative night contribution margins.
 margin.
 
 **SQL:** See Q7 in `sql/business_analysis.sql`.
+
+
+
+## Q8. What is the night customer repeat rate?
+
+| Metric | Result |
+|---|---:|
+| Customers with at least one night order | 8,968 |
+| Customers with 2+ night orders | 7,687 |
+| Night repeat rate | 85.72% |
+
+**Answer:** 85.72% of customers who placed at least one
+night order placed two or more delivered night orders.
+
+**Method:** Grouped delivered night orders by customer ID
+since 28 September 2026. Customers with at least two
+night orders were classified as repeat customers.
+
+**Interpretation:** Night customers show strong repeat
+ordering behaviour. However, repeat ordering does not
+necessarily mean night operations are profitable.
+
+**SQL:** See Q8 in `sql/business_analysis.sql`.
