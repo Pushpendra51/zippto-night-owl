@@ -116,3 +116,71 @@ punctuality than day orders. This comparison does not establish
 the reason for the difference.
 
 **SQL:** See Q5 in `sql/business_analysis.sql`.
+
+
+## Q6. What is the contribution margin per order for night vs day?
+
+| Metric | Night | Day |
+|---|---:|---:|
+| Delivered orders | 29,343 | 144,383 |
+| Net revenue | ₹32,53,201.95 | ₹1,97,36,432.55 |
+| Rider cost | ₹17,01,894.00 | ₹50,26,270.00 |
+| Packaging cost | ₹2,05,401.00 | ₹10,10,681.00 |
+| Night store cost | ₹20,60,800.00 | ₹0.00 |
+| Total contribution margin | -₹7,14,893.05 | ₹1,36,99,481.55 |
+| Contribution margin per order | -₹24.36 | ₹94.88 |
+
+**Finding:** Night operations have a negative contribution
+margin of ₹24.36 per delivered order, while day operations
+have a positive contribution margin of ₹94.88 per order.
+
+**Method:** Net revenue is calculated as 22% of (GMV minus
+discount) plus delivery fee, adjusted for linked refunds.
+Rider and packaging costs are deducted. Night-store costs
+are allocated across all night-enabled store-nights.
+
+**Night-store cost validation:**
+- Night-enabled stores: 16
+- Calendar nights: 56
+- Store-nights: 896
+- Cost per store-night: ₹2,300
+- Total allocated cost: ₹20,60,800
+
+Zero-order store-nights are included in the fixed night-store
+cost calculation.
+
+**Interpretation:** Under these cost assumptions, night
+operations are currently contribution-margin negative.
+The business should investigate ways to improve night
+order economics before expanding the service.
+
+**SQL:** See Q6 in `sql/business_analysis.sql`.
+
+
+
+## Q7. Which city has the most negative contribution margin per night order?
+
+| City | Night orders | CM per night order |
+|---|---:|---:|
+| Hyderabad | 5,061 | -₹54.67 |
+| Gurugram | 5,239 | -₹53.49 |
+| Mumbai | 8,973 | -₹12.34 |
+| Bengaluru | 10,070 | -₹4.69 |
+
+**Answer:** Hyderabad has the most negative contribution
+margin per night order at -₹54.67.
+
+**Method:** Calculated city-wise night contribution margin
+after deducting rider costs, packaging costs and allocated
+night-store costs from net revenue. Night-store costs include
+all night-enabled store-nights, including zero-order nights.
+
+**Interpretation:** Hyderabad and Gurugram have the weakest
+night unit economics. Bengaluru performs comparatively better,
+but all four cities have negative night contribution margins.
+
+**Validation:** The sum of city contribution margins is
+-₹7,14,893.05, matching the Q6 overall night contribution
+margin.
+
+**SQL:** See Q7 in `sql/business_analysis.sql`.
