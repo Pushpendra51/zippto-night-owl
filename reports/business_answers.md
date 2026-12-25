@@ -267,3 +267,18 @@ categories must not be added twice.
 **Answer:** 102,224 raw rows contain UTC timestamps.
 
 **Method:** The `source_system` field identifies `legacy_pos` records as UTC and `app` records as IST. UTC timestamps were converted to IST during data cleaning for consistent analysis.
+
+
+
+## Q12. What is the impact of free delivery on night orders per assigned user?
+
+| Experiment group | Assigned users | Night orders | Night orders per user |
+|---|---:|---:|---:|
+| Control | 20,902 | 13,589 | 0.6501 |
+| Free delivery | 21,098 | 15,754 | 0.7467 |
+
+**Percentage lift: 14.86%**
+
+**Answer:** Users assigned to free delivery generated 0.7467 night orders per user, compared with 0.6501 for the control group. This represents a 14.86% positive lift in night orders per assigned user.
+
+**Method:** Counted delivered orders between 00:00 and 04:00 IST from 28 September 2026 onward. Joined the experiment assignment table with night orders using a LEFT JOIN so users with zero night orders were included.

@@ -460,3 +460,32 @@ SELECT
     SUM(CASE WHEN source_system = 'app' THEN 1 ELSE 0 END)
         AS ist_timestamp_rows
 FROM read_csv_auto('data/raw/orders.csv');
+
+
+
+-- Q12: Night orders per assigned user - free delivery experiment
+
+WITH night_orders AS (
+    SELECT
+        customer_id,
+        COUNT(*) AS night_order_count
+    FROM orders
+    WHERE status = 'DELIVERED'
+      AND created_at_ist >= TIMESTAMP '2026-09-28 00:00:00'
+      AND EXTRACT(HOUR FROM created_at_ist) BETWEEN 0 AND 3
+    GROUP BY customer_id
+)
+
+SELECT
+    a.experiment_group,
+    COUNT(*) AS assigned_users,
+    SUM(COALESCE(n.night_order_count, 0)) AS night_orders,
+    ROUND(
+        SUM(COALESCE(n.night_order_count, 0)) * 1.0 / COUNT(*),
+        4
+    ) AS night_orders_per_user
+FROM experiment_assignment a
+LEFT JOIN night_orders n
+    ON a.customer_id = n.customer_id
+GROUP BY a.experiment_group
+ORDER BY a.experiment_group;
