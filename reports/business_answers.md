@@ -374,20 +374,25 @@ The recorded delivery fees confirm that the treatment was applied:
 
 ### 5. Weekly trend and possible novelty effect
 
-Night orders per assigned user:
 
-| Week starting | Control | Free delivery |
-|---|---:|---:|
-| 28 Sep | 0.0794 | 0.1084 |
-| 5 Oct | 0.0789 | 0.1003 |
-| 12 Oct | 0.0851 | 0.0954 |
-| 19 Oct | 0.0790 | 0.0904 |
-| 26 Oct | 0.0801 | 0.0883 |
-| 2 Nov | 0.0815 | 0.0917 |
-| 9 Nov | 0.0819 | 0.0880 |
-| 16 Nov | 0.0843 | 0.0842 |
+The initial treatment advantage narrowed over the observation period and was almost absent in the final week.
 
-The initial treatment advantage narrowed over the observation period and was almost absent in the final week. This pattern is consistent with a possible novelty effect, but a formal treatment-by-week interaction test is required to establish whether the treatment effect changed significantly over time.
+A Poisson Generalized Estimating Equations (GEE) model was fitted using customer-level weekly night-order counts to account for repeated observations from the same customer.
+
+| Model detail | Result |
+|---|---:|
+| Unique customers | 42,000 |
+| Weekly observations | 336,000 |
+| Model | Poisson GEE |
+| Dependence structure | Exchangeable |
+| Interaction chi-square | 62.06 |
+| Degrees of freedom | 7 |
+| Treatment × week p-value | 5.85 × 10⁻¹¹ |
+
+The treatment-by-week interaction was statistically significant (p < 0.001), indicating that the free-delivery effect changed across the observed weeks. The negative interaction coefficients relative to the first week and narrowing weekly order-rate gap are consistent with a possible novelty effect.
+
+**Limitation:** This test establishes that the treatment effect varied over time, but does not establish why it changed.
+
 
 ### 6. Experiment conclusion
 
