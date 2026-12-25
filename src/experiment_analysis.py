@@ -1,25 +1,22 @@
 
 import duckdb
 import pandas as pd
+import numpy as np
 from pathlib import Path
 from scipy import stats
-import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 DB_PATH = ROOT / "zippto.duckdb"
 
 con = duckdb.connect(str(DB_PATH), read_only=True)
 
-# Customer-level night order outcomes, including zero-order customers.
 query = """
 WITH night_orders AS (
     SELECT
         o.customer_id,
         COUNT(*) AS night_orders,
         SUM(o.gmv) AS gross_gmv,
-        SUM(o.discount) AS discounts,
-        SUM(o.delivery_fee) AS delivery_fees,
-        AVG(o.gmv) AS aov,
+        AVG(o.gmv) AS customer_aov,
         SUM(
             0.22 * (o.gmv - o.discount) + o.delivery_fee
             - COALESCE(c.rider_cost_per_order, 0)
@@ -33,15 +30,12 @@ WITH night_orders AS (
       AND EXTRACT(HOUR FROM o.created_at_ist) BETWEEN 0 AND 3
     GROUP BY o.customer_id
 )
-
 SELECT
     a.customer_id,
     a.experiment_group,
     COALESCE(n.night_orders, 0) AS night_orders,
     COALESCE(n.gross_gmv, 0) AS gross_gmv,
-    COALESCE(n.discounts, 0) AS discounts,
-    COALESCE(n.delivery_fees, 0) AS delivery_fees,
-    n.aov,
+    n.customer_aov,
     COALESCE(n.contribution_before_store_cost, 0)
         AS contribution_before_store_cost
 FROM experiment_assignment a
@@ -52,90 +46,158 @@ LEFT JOIN night_orders n
 df = con.execute(query).fetchdf()
 con.close()
 
-groups = ["control", "free_delivery"]
 control = df[df["experiment_group"] == "control"].copy()
 free = df[df["experiment_group"] == "free_delivery"].copy()
 
-# Conversion: assigned users with at least one night order.
-control_conversion = (control["night_orders"] > 0).mean()
-free_conversion = (free["night_orders"] > 0).mean()
 
-# Frequency: orders per night-active customer.
-control_active = control[control["night_orders"] > 0]
-free_active = free[free["night_orders"] > 0]
+# Welch confidence interval and test for difference in means.
+def compare_means(a, b):
+    a = np.asarray(a, dtype=float)
+    b = np.asarray(b, dtype=float)
 
-# Per-assigned-user order counts: primary experiment outcome.
-control_orders = control["night_orders"].to_numpy()
-free_orders = free["night_orders"].to_numpy()
+    difference = b.mean() - a.mean()
 
-control_rate = control_orders.mean()
-free_rate = free_orders.mean()
-lift = (free_rate / control_rate - 1) * 100
+    va = a.var(ddof=1) / len(a)
+    vb = b.var(ddof=1) / len(b)
+    se = np.sqrt(va + vb)
 
-# Welch's t-test on customer-level order counts.
-test = stats.ttest_ind(
-    free_orders, control_orders, equal_var=False
-)
-
-difference = free_rate - control_rate
-se = np.sqrt(
-    free_orders.var(ddof=1) / len(free_orders)
-    + control_orders.var(ddof=1) / len(control_orders)
-)
-df_welch = (
-    (free_orders.var(ddof=1) / len(free_orders)
-     + control_orders.var(ddof=1) / len(control_orders)) ** 2
-    /
-    (
-        (free_orders.var(ddof=1) / len(free_orders)) ** 2
-        / (len(free_orders) - 1)
-        +
-        (control_orders.var(ddof=1) / len(control_orders)) ** 2
-        / (len(control_orders) - 1)
+    df_welch = (va + vb) ** 2 / (
+        va**2 / (len(a) - 1) + vb**2 / (len(b) - 1)
     )
-)
-critical = stats.t.ppf(0.975, df_welch)
-ci_low = difference - critical * se
-ci_high = difference + critical * se
+
+    critical = stats.t.ppf(0.975, df_welch)
+    low = difference - critical * se
+    high = difference + critical * se
+
+    test = stats.ttest_ind(a, b, equal_var=False)
+
+    return difference, low, high, test.pvalue
+
+
+def print_comparison(label, control_values, free_values):
+    diff, low, high, p = compare_means(
+        control_values, free_values
+    )
+
+    print(f"\n{label}")
+    print(f"Control mean:       {np.mean(control_values):.4f}")
+    print(f"Free delivery mean: {np.mean(free_values):.4f}")
+    print(f"Difference (free - control): {diff:.4f}")
+    print(f"95% CI: [{low:.4f}, {high:.4f}]")
+    print(f"Welch p-value: {p:.6g}")
+
 
 print("\nM4: EXPERIMENT ANALYSIS")
 print("=" * 65)
 
-print("\n1. CONVERSION")
-print(f"Control:      {control_conversion:.2%}")
-print(f"Free delivery:{free_conversion:.2%}")
-print(f"Difference:   {(free_conversion-control_conversion)*100:.2f} percentage points")
+print("\nGROUP SIZES")
+print("Control:", len(control))
+print("Free delivery:", len(free))
 
-print("\n2. ORDER FREQUENCY")
-print(f"Control active-user frequency: {control_active['night_orders'].mean():.4f}")
-print(f"Free active-user frequency:    {free_active['night_orders'].mean():.4f}")
 
-print("\n3. AVERAGE ORDER VALUE")
-print(f"Control:      ₹{control.loc[control['night_orders'] > 0, 'gross_gmv'].sum() / control['night_orders'].sum():.2f}")
-print(f"Free delivery:₹{free.loc[free['night_orders'] > 0, 'gross_gmv'].sum() / free['night_orders'].sum():.2f}")
+# 1. Conversion: at least one night order.
+control_conversion = (control["night_orders"] > 0).astype(int)
+free_conversion = (free["night_orders"] > 0).astype(int)
 
-print("\n4. CONTRIBUTION BEFORE STORE COST")
-print(f"Control total:      ₹{control['contribution_before_store_cost'].sum():,.2f}")
-print(f"Free delivery total:₹{free['contribution_before_store_cost'].sum():,.2f}")
-print(f"Control per assigned user:      ₹{control['contribution_before_store_cost'].mean():.2f}")
-print(f"Free delivery per assigned user:₹{free['contribution_before_store_cost'].mean():.2f}")
+print_comparison(
+    "1. CONVERSION RATE",
+    control_conversion,
+    free_conversion
+)
 
-print("\n5. PRIMARY OUTCOME: NIGHT ORDERS PER ASSIGNED USER")
-print(f"Control:      {control_rate:.4f}")
-print(f"Free delivery:{free_rate:.4f}")
-print(f"Lift:         {lift:.2f}%")
-print(f"Difference:   {difference:.4f}")
-print(f"95% CI for difference: [{ci_low:.4f}, {ci_high:.4f}]")
-print(f"Welch t-test p-value: {test.pvalue:.6f}")
+print(
+    "Control conversion:",
+    f"{control_conversion.mean():.2%}"
+)
+print(
+    "Free delivery conversion:",
+    f"{free_conversion.mean():.2%}"
+)
 
-if test.pvalue < 0.05:
-    print("Result: statistically significant at the 5% level.")
-else:
-    print("Result: not statistically significant at the 5% level.")
 
-print("\n6. WEEKLY NOVELTY TREND")
+# 2. Frequency per assigned user (primary outcome).
+control_orders = control["night_orders"].to_numpy()
+free_orders = free["night_orders"].to_numpy()
+
+print_comparison(
+    "2. NIGHT ORDERS PER ASSIGNED USER",
+    control_orders,
+    free_orders
+)
+
+control_rate = control_orders.mean()
+free_rate = free_orders.mean()
+
+lift = (free_rate / control_rate - 1) * 100
+
+print(f"Relative lift: {lift:.2f}%")
+
+
+# 3. Frequency among active customers (conditional metric).
+control_active = control[control["night_orders"] > 0]
+free_active = free[free["night_orders"] > 0]
+
+print_comparison(
+    "3. ORDERS PER ACTIVE NIGHT CUSTOMER",
+    control_active["night_orders"],
+    free_active["night_orders"]
+)
+
+
+# 4. AOV among customers who placed night orders.
+print_comparison(
+    "4. CUSTOMER-LEVEL AOV AMONG ACTIVE CUSTOMERS",
+    control_active["customer_aov"].dropna(),
+    free_active["customer_aov"].dropna()
+)
+
+print(
+    "Control total-order AOV: ₹",
+    round(control["gross_gmv"].sum() /
+          control["night_orders"].sum(), 2)
+)
+print(
+    "Free delivery total-order AOV: ₹",
+    round(free["gross_gmv"].sum() /
+          free["night_orders"].sum(), 2)
+)
+
+
+# 5. Contribution margin before fixed store costs.
+print_comparison(
+    "5. CONTRIBUTION PER ASSIGNED USER",
+    control["contribution_before_store_cost"],
+    free["contribution_before_store_cost"]
+)
+
+print(
+    "Control total contribution: ₹",
+    round(control["contribution_before_store_cost"].sum(), 2)
+)
+print(
+    "Free delivery total contribution: ₹",
+    round(free["contribution_before_store_cost"].sum(), 2)
+)
+
+print(
+    "Control contribution per order: ₹",
+    round(
+        control["contribution_before_store_cost"].sum()
+        / control["night_orders"].sum(), 2
+    )
+)
+
+print(
+    "Free delivery contribution per order: ₹",
+    round(
+        free["contribution_before_store_cost"].sum()
+        / free["night_orders"].sum(), 2
+    )
+)
+
+
+# 6. Weekly novelty trend.
 weekly_query = """
-
 WITH weeks AS (
     SELECT *
     FROM generate_series(
@@ -144,7 +206,6 @@ WITH weeks AS (
         INTERVAL '7 days'
     ) AS t(week_start)
 ),
-
 weekly_customer_orders AS (
     SELECT
         a.customer_id,
@@ -164,7 +225,6 @@ weekly_customer_orders AS (
         a.experiment_group,
         w.week_start
 )
-
 SELECT
     experiment_group,
     week_start,
@@ -174,11 +234,17 @@ SELECT
 FROM weekly_customer_orders
 GROUP BY experiment_group, week_start
 ORDER BY week_start, experiment_group
-
 """
 
-weekly = duckdb.connect(str(DB_PATH), read_only=True).execute(
-    weekly_query
-).fetchdf()
+con = duckdb.connect(str(DB_PATH), read_only=True)
+weekly = con.execute(weekly_query).fetchdf()
+con.close()
 
+print("\n6. WEEKLY NOVELTY TREND")
 print(weekly.to_string(index=False))
+
+print("\nIMPORTANT:")
+print("AOV and active-customer frequency are conditional metrics.")
+print("Contribution figures exclude fixed night-store costs.")
+print("Welch tests compare customer-level outcomes between groups.")
+print("Baseline balance checks do not prove random assignment.")

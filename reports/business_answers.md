@@ -282,3 +282,115 @@ categories must not be added twice.
 **Answer:** Users assigned to free delivery generated 0.7467 night orders per user, compared with 0.6501 for the control group. This represents a 14.86% positive lift in night orders per assigned user.
 
 **Method:** Counted delivered orders between 00:00 and 04:00 IST from 28 September 2026 onward. Joined the experiment assignment table with night orders using a LEFT JOIN so users with zero night orders were included.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+### City spelling normalisation
+
+The raw dataset contained 13 distinct city representations for four actual cities. Variations included alternative spellings, abbreviations, lowercase values and trailing spaces.
+
+| Standard city | Rows after normalisation |
+|---|---:|
+| Bengaluru | 115,003 |
+| Mumbai | 104,103 |
+| Gurugram | 60,956 |
+| Hyderabad | 60,187 |
+| Total | 340,249 |
+
+**Rows requiring normalisation:** 102,359.
+
+**Fix:** Trimmed leading/trailing whitespace, converted values to lowercase for matching, mapped alternative spellings and abbreviations to the four standard city names, and restored standard city labels.
+
+**Validation:** Zero unmapped city values remained after normalisation.
+
+
+
+## M4. Free Delivery Experiment Readout
+
+### 1. Baseline balance
+
+The experiment included 20,902 control users and 21,098 free-delivery users.
+
+| Baseline metric | Control | Free delivery |
+|---|---:|---:|
+| Average signup tenure (days) | 256.569 | 253.617 |
+| Average pre-experiment delivered orders | 3.414 | 3.408 |
+
+| Balance test | Result |
+|---|---:|
+| Signup tenure SMD | 0.0255 |
+| Pre-orders SMD | 0.0021 |
+| City chi-square p-value | 0.492489 |
+
+The observed baseline characteristics were well balanced. Both numeric standardised mean differences were below 0.10, and city distribution showed no statistically significant imbalance. These checks support comparability but do not independently prove random assignment.
+
+### 2. Experiment outcomes
+
+Differences and confidence intervals below are calculated as free delivery minus control.
+
+| Metric | Control | Free delivery | Difference | 95% CI | p-value |
+|---|---:|---:|---:|---:|---:|
+| Conversion rate | 21.18% | 21.53% | +0.35 pp | [-0.43, +1.14] pp | 0.3773 |
+| Night orders per assigned user | 0.6501 | 0.7467 | +0.0966 | [0.0670, 0.1262] | <0.001 |
+| Orders per active night customer | 3.0703 | 3.4685 | +0.3982 | [0.3291, 0.4674] | <0.001 |
+| Customer-level AOV among active customers | ₹474.34 | ₹473.89 | -₹0.45 | [-₹6.45, ₹5.56] | 0.8845 |
+| Contribution per assigned user | ₹40.30 | ₹27.82 | -₹12.48 | [-₹14.16, -₹10.80] | <0.001 |
+
+The primary outcome, night orders per assigned user, increased by 14.85% under free delivery. This difference was statistically significant.
+
+Conversion and AOV differences were not statistically significant. The experiment therefore provides stronger evidence of increased ordering frequency than of increased customer conversion or order value.
+
+### 3. Contribution impact
+
+| Metric | Control | Free delivery |
+|---|---:|---:|
+| Total contribution before store costs | ₹842,317.99 | ₹586,968.58 |
+| Contribution per assigned user | ₹40.30 | ₹27.82 |
+| Contribution per night order | ₹61.99 | ₹37.26 |
+
+Contribution includes the recorded delivery fee and deducts rider and packaging costs. Fixed night-store costs are excluded because they are shared operating costs and have not been allocated between experiment groups.
+
+Free delivery generated more night orders but lower contribution per assigned user. The delivery-fee waiver therefore creates a material unit-economics trade-off.
+
+### 4. Delivery-fee verification
+
+The recorded delivery fees confirm that the treatment was applied:
+
+| Experiment group | Average delivery fee |
+|---|---:|
+| Control | ₹25.00 |
+| Free delivery | ₹0.00 |
+
+### 5. Weekly trend and possible novelty effect
+
+Night orders per assigned user:
+
+| Week starting | Control | Free delivery |
+|---|---:|---:|
+| 28 Sep | 0.0794 | 0.1084 |
+| 5 Oct | 0.0789 | 0.1003 |
+| 12 Oct | 0.0851 | 0.0954 |
+| 19 Oct | 0.0790 | 0.0904 |
+| 26 Oct | 0.0801 | 0.0883 |
+| 2 Nov | 0.0815 | 0.0917 |
+| 9 Nov | 0.0819 | 0.0880 |
+| 16 Nov | 0.0843 | 0.0842 |
+
+The initial treatment advantage narrowed over the observation period and was almost absent in the final week. This pattern is consistent with a possible novelty effect, but a formal treatment-by-week interaction test is required to establish whether the treatment effect changed significantly over time.
+
+### 6. Experiment conclusion
+
+Free delivery significantly increased night orders per assigned user by 14.85%, but reduced contribution per assigned user by ₹12.48 before fixed store costs. Conversion and AOV did not show statistically significant improvements.
+
+The results do not support expanding free delivery across all night orders without further unit-economics evaluation. A targeted or limited experiment may be considered, with ongoing measurement of incremental contribution and whether the demand uplift persists.
