@@ -253,3 +253,17 @@ already includes the exact duplicates, so the two
 categories must not be added twice.
 
 **SQL:** See Q10 in `sql/business_analysis.sql`.
+
+
+
+## Q11. How many raw rows have UTC timestamps?
+
+| Timestamp type | Raw rows |
+|---|---:|
+| UTC (legacy_pos) | 102,224 |
+| IST (app) | 238,025 |
+| **Total** | **340,249** |
+
+**Answer:** 102,224 raw rows contain UTC timestamps.
+
+**Method:** The `source_system` field identifies `legacy_pos` records as UTC and `app` records as IST. UTC timestamps were converted to IST during data cleaning for consistent analysis.

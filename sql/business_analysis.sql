@@ -450,3 +450,13 @@ SELECT
     1133 AS exact_duplicate_rows,
     2569 AS additional_duplicate_rows,
     3702 AS total_duplicate_rows_removed;
+
+
+-- Q11: Raw rows with UTC timestamps
+SELECT
+    COUNT(*) AS total_raw_rows,
+    SUM(CASE WHEN source_system = 'legacy_pos' THEN 1 ELSE 0 END)
+        AS utc_timestamp_rows,
+    SUM(CASE WHEN source_system = 'app' THEN 1 ELSE 0 END)
+        AS ist_timestamp_rows
+FROM read_csv_auto('data/raw/orders.csv');
